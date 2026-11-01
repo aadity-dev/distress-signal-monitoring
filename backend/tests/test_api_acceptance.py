@@ -353,3 +353,48 @@ async def test_case_list_response_has_no_message_body(
         assert "text" not in r
         assert "body" not in r
         assert "message" not in r
+
+
+@pytest.mark.asyncio
+async def test_counsellor_review_note_and_transition(
+    client: AsyncClient, db_session: AsyncSession, seeded_counsellor: tuple
+):
+    """Test 15: Recording review notes and transitioning case status."""
+    counsellor = seeded_counsellor
+    client.cookies.set("counsellor_token", counsellor.id)
+
+    case_id = gen_uuid()
+    case = Case(
+        id=case_id,
+        participant_id=gen_uuid(),
+        case_status="NEW",
+        category="PARTICIPANT_REQUESTED_REVIEW",
+        trigger_message_ids="[]",
+        created_at=utc_now(),
+        updated_at=utc_now(),
+    )
+    db_session.add(case)
+    await db_session.commit()
+
+    # Saving a review note on the case
+    rev_res = await client.post(
+        f"/api/v1/counsellor/cases/{case_id}/review",
+        json={"note": "Assessed participant situation. No acute self-harm risk.", "action": "REVIEW_RECORDED"},
+    )
+    assert rev_res.status_code == 200
+
+    # Reviewing detail returns the saved review note and advanced status
+    detail_res = await client.get(f"/api/v1/counsellor/cases/{case_id}")
+    assert detail_res.status_code == 200
+    detail = detail_res.json()
+    assert detail["case_status"] == "ACTION_RECORDED"
+    assert len(detail["reviews"]) == 1
+    assert detail["reviews"][0]["note"] == "Assessed participant situation. No acute self-harm risk."
+
+    # Direct transition from ACTION_RECORDED to CLOSED with reason
+    trans_res = await client.post(
+        f"/api/v1/counsellor/cases/{case_id}/transition",
+        json={"to": "CLOSED", "reason": "Case resolved satisfactorily."},
+    )
+    assert trans_res.status_code == 200
+    assert trans_res.json()["new_case_status"] == "CLOSED"

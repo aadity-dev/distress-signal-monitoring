@@ -151,6 +151,14 @@ class TriggerMessageItem(BaseModel):
     text: str
 
 
+class CaseReviewItem(BaseModel):
+    id: str
+    counsellor_id: str
+    note: str
+    action: str
+    created_at: datetime
+
+
 class CaseDetailResponse(BaseModel):
     id: str
     participant_id: str
@@ -165,6 +173,7 @@ class CaseDetailResponse(BaseModel):
     checkins: List[CheckinResponse]
     summary: Optional[Dict[str, Any]] = None
     canonical_case_id: Optional[str] = None
+    reviews: List[CaseReviewItem] = []
 
 
 class TransitionRequest(BaseModel):

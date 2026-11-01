@@ -79,6 +79,14 @@ export interface SummaryDraft {
   is_fallback: boolean;
 }
 
+export interface CaseReviewEntry {
+  id: string;
+  counsellor_id: string;
+  note: string;
+  action: string;
+  created_at: string;
+}
+
 export interface CaseDetail {
   id: string;
   participant_id: string;
@@ -100,6 +108,7 @@ export interface CaseDetail {
     created_at: string;
   } | null;
   canonical_case_id: string | null;
+  reviews?: CaseReviewEntry[];
 }
 
 export interface CaseAuditEntry {

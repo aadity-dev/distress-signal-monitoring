@@ -9,6 +9,7 @@ import {
   Send,
   History,
   Lock,
+  MessageSquare,
 } from 'lucide-react';
 import { api } from '../../api/client';
 import { CaseDetail, CaseAuditEntry } from '../../types';
@@ -18,6 +19,32 @@ interface CaseDetailViewProps {
   caseId: string;
   onBack: () => void;
 }
+
+const getAllowedTransitions = (status: string) => {
+  switch (status) {
+    case 'NEW':
+      return [
+        { value: 'IN_REVIEW', label: 'IN_REVIEW (Acknowledge Review)' },
+        { value: 'ACTION_RECORDED', label: 'ACTION_RECORDED' },
+        { value: 'DUPLICATE', label: 'DUPLICATE (requires canonical ID)' },
+        { value: 'CANCELLED', label: 'CANCELLED (requires reason)' },
+      ];
+    case 'IN_REVIEW':
+      return [
+        { value: 'ACTION_RECORDED', label: 'ACTION_RECORDED' },
+        { value: 'CLOSED', label: 'CLOSED (requires reason)' },
+        { value: 'DUPLICATE', label: 'DUPLICATE (requires canonical ID)' },
+        { value: 'CANCELLED', label: 'CANCELLED (requires reason)' },
+      ];
+    case 'ACTION_RECORDED':
+      return [
+        { value: 'CLOSED', label: 'CLOSED (requires reason)' },
+        { value: 'CANCELLED', label: 'CANCELLED (requires reason)' },
+      ];
+    default:
+      return [];
+  }
+};
 
 export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }) => {
   const [caseData, setCaseData] = useState<CaseDetail | null>(null);
@@ -37,6 +64,15 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }
   const [transitionReason, setTransitionReason] = useState<string>('');
   const [canonicalCaseId, setCanonicalCaseId] = useState<string>('');
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (caseData) {
+      const allowed = getAllowedTransitions(caseData.case_status);
+      if (allowed.length > 0 && !allowed.some((a) => a.value === targetState)) {
+        setTargetState(allowed[0].value);
+      }
+    }
+  }, [caseData?.case_status]);
 
   const loadCase = async () => {
     setLoading(true);
@@ -406,7 +442,38 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
             <h3 className="font-bold text-sm text-slate-900">Case Review Actions & State Transition</h3>
 
-            <form onSubmit={handleRecordReviewNote} className="space-y-2">
+            {/* Saved Review Notes History */}
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Recorded Review Notes ({caseData.reviews?.length || 0})</span>
+              </label>
+
+              {(!caseData.reviews || caseData.reviews.length === 0) ? (
+                <p className="text-xs text-slate-400 italic bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                  No review notes recorded yet for this case.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {caseData.reviews.map((rev) => (
+                    <div key={rev.id} className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1.5 shadow-xs">
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                        <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 uppercase tracking-wider text-[10px]">
+                          {rev.action}
+                        </span>
+                        <span>{formatLocalDate(rev.created_at)}</span>
+                      </div>
+                      <div className="text-slate-800 whitespace-pre-wrap font-medium leading-relaxed bg-white p-2.5 rounded border border-slate-100">
+                        {rev.note}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Add Review Note Form */}
+            <form onSubmit={handleRecordReviewNote} className="space-y-2 pt-2 border-t border-slate-100">
               <label className="block text-xs font-semibold text-slate-700">Add Case Review Note</label>
               <textarea
                 value={reviewNote}
@@ -425,47 +492,56 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }
               </button>
             </form>
 
+            {/* Advance Case State Machine */}
             <div className="pt-4 border-t border-slate-100 space-y-3">
               <label className="block text-xs font-semibold text-slate-700">Advance Case State Machine</label>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <select
-                  value={targetState}
-                  onChange={(e) => setTargetState(e.target.value)}
-                  className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                >
-                  <option value="IN_REVIEW">IN_REVIEW</option>
-                  <option value="ACTION_RECORDED">ACTION_RECORDED</option>
-                  <option value="CLOSED">CLOSED (requires reason)</option>
-                  <option value="DUPLICATE">DUPLICATE (requires canonical ID)</option>
-                  <option value="CANCELLED">CANCELLED (requires reason)</option>
-                </select>
+              {getAllowedTransitions(caseData.case_status).length === 0 ? (
+                <div className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                  Case is finalized in <strong className="text-slate-800 uppercase">{caseData.case_status}</strong> state. No further transitions allowed.
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={targetState}
+                      onChange={(e) => setTargetState(e.target.value)}
+                      className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none flex-1"
+                    >
+                      {getAllowedTransitions(caseData.case_status).map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
 
-                <button
-                  onClick={handleTransition}
-                  className="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
-                >
-                  Transition State
-                </button>
-              </div>
+                    <button
+                      onClick={handleTransition}
+                      className="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                    >
+                      Transition State
+                    </button>
+                  </div>
 
-              {['CLOSED', 'CANCELLED'].includes(targetState) && (
-                <input
-                  type="text"
-                  value={transitionReason}
-                  onChange={(e) => setTransitionReason(e.target.value)}
-                  placeholder={`Reason for setting state to ${targetState}...`}
-                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                />
-              )}
+                  {['CLOSED', 'CANCELLED'].includes(targetState) && (
+                    <input
+                      type="text"
+                      value={transitionReason}
+                      onChange={(e) => setTransitionReason(e.target.value)}
+                      placeholder={`Reason for setting state to ${targetState} (mandatory)...`}
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  )}
 
-              {targetState === 'DUPLICATE' && (
-                <input
-                  type="text"
-                  value={canonicalCaseId}
-                  onChange={(e) => setCanonicalCaseId(e.target.value)}
-                  placeholder="Canonical Case UUID..."
-                  className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                />
+                  {targetState === 'DUPLICATE' && (
+                    <input
+                      type="text"
+                      value={canonicalCaseId}
+                      onChange={(e) => setCanonicalCaseId(e.target.value)}
+                      placeholder="Canonical Case UUID (mandatory)..."
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  )}
+                </>
               )}
             </div>
           </div>

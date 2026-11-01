@@ -112,6 +112,14 @@ async def test_end_to_end_smoke_flow(
     )
     assert rev_res.status_code == 200
 
+    # Verify review note is present in case detail
+    detail_with_rev = await client.get(f"/api/v1/counsellor/cases/{case_id}")
+    assert detail_with_rev.status_code == 200
+    revs = detail_with_rev.json().get("reviews", [])
+    assert len(revs) > 0
+    assert revs[0]["note"] == "Simulated review completed. Participant supported."
+    assert revs[0]["action"] == "REVIEW_RECORDED"
+
     trans_res = await client.post(
         f"/api/v1/counsellor/cases/{case_id}/transition",
         json={"to": "CLOSED", "reason": "Review finalized."},

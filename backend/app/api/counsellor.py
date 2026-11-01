@@ -30,6 +30,7 @@ from backend.app.schemas.schemas import (
     LoginResponse,
     CaseListItem,
     CaseDetailResponse,
+    CaseReviewItem,
     TriggerMessageItem,
     CheckinResponse,
     TransitionRequest,
@@ -200,6 +201,17 @@ async def get_case_detail(
         actor_role="counsellor",
         metadata={"case_id": case.id},
     )
+
+    # Acknowledge case from NEW to IN_REVIEW per Section 10.1 (Counsellor opened or acknowledged it)
+    if case.case_status == "NEW":
+        await case_service.transition_case(
+            db=db,
+            case=case,
+            to_state="IN_REVIEW",
+            actor_role="counsellor",
+            reason="Counsellor opened case for review",
+        )
+
     await db.commit()
 
     # Get participant data key to decrypt triggering messages
@@ -299,6 +311,26 @@ async def get_case_detail(
             )
         )
 
+    # Get past counsellor review notes
+    rev_q = select(CaseReview).where(CaseReview.case_id == case.id).order_by(CaseReview.created_at.desc())
+    rev_res = await db.execute(rev_q)
+    reviews = rev_res.scalars().all()
+
+    review_items = []
+    for r in reviews:
+        r_time = r.created_at
+        if r_time and r_time.tzinfo is None:
+            r_time = r_time.replace(tzinfo=timezone.utc)
+        review_items.append(
+            CaseReviewItem(
+                id=r.id,
+                counsellor_id=r.counsellor_id,
+                note=r.note,
+                action=r.action,
+                created_at=r_time,
+            )
+        )
+
     return CaseDetailResponse(
         id=case.id,
         participant_id=case.participant_id,
@@ -313,6 +345,7 @@ async def get_case_detail(
         checkins=checkin_items,
         summary=summary_dict,
         canonical_case_id=case.canonical_case_id,
+        reviews=review_items,
     )
 
 
@@ -490,8 +523,8 @@ async def record_case_review(
     )
     db.add(review_entry)
 
-    # Transition to ACTION_RECORDED if currently IN_REVIEW
-    if case.case_status == "IN_REVIEW":
+    # Transition to ACTION_RECORDED if currently NEW or IN_REVIEW
+    if case.case_status in ("NEW", "IN_REVIEW"):
         await case_service.transition_case(
             db=db,
             case=case,

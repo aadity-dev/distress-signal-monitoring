@@ -8,12 +8,12 @@ from backend.app.services.audit_service import audit_service
 
 
 VALID_CASE_TRANSITIONS = {
-    "NEW": {"IN_REVIEW", "DUPLICATE", "CANCELLED"},
-    "IN_REVIEW": {"ACTION_RECORDED", "CLOSED", "DUPLICATE", "CANCELLED"},
-    "ACTION_RECORDED": {"CLOSED", "CANCELLED"},
-    "CLOSED": set(),
-    "DUPLICATE": set(),
-    "CANCELLED": set(),
+    "NEW": {"NEW", "IN_REVIEW", "ACTION_RECORDED", "DUPLICATE", "CANCELLED"},
+    "IN_REVIEW": {"IN_REVIEW", "ACTION_RECORDED", "CLOSED", "DUPLICATE", "CANCELLED"},
+    "ACTION_RECORDED": {"ACTION_RECORDED", "CLOSED", "CANCELLED"},
+    "CLOSED": {"CLOSED"},
+    "DUPLICATE": {"DUPLICATE"},
+    "CANCELLED": {"CANCELLED"},
 }
 
 
@@ -105,6 +105,9 @@ class CaseService:
         Validates and executes a case_status state transition per Section 10.1.
         """
         current_state = case.case_status
+        if current_state == to_state:
+            return True, ""
+
         allowed_targets = VALID_CASE_TRANSITIONS.get(current_state, set())
 
         if to_state not in allowed_targets:
