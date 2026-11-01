@@ -1,0 +1,13 @@
+{
+  "dataset_a_total_rows": 500,
+  "dataset_b_total_rows": 500,
+  "duplicates_within_a": 0,
+  "duplicates_within_b": 0,
+  "exact_cross_duplicates_a_b": 1,
+  "label_conflicts_a_b": 0,
+  "near_duplicates_cross_a_b": 182,
+  "total_rows_removed_from_b": 182,
+  "b_clean_surviving_rows": 318,
+  "b_clean_surviving_fraction": 0.636,
+  "overlap_status": "HIGH_OVERLAP_DERIVATIVE"
+}

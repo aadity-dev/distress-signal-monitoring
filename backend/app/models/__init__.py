@@ -1,0 +1,31 @@
+from backend.app.models.entities import (
+    User,
+    Participant,
+    ConsentRecord,
+    Session,
+    Message,
+    Checkin,
+    MessageAnalysis,
+    Case,
+    CaseSummary,
+    CaseReview,
+    AlertOutbox,
+    DeletionRequest,
+    AuditEvent,
+)
+
+__all__ = [
+    "User",
+    "Participant",
+    "ConsentRecord",
+    "Session",
+    "Message",
+    "Checkin",
+    "MessageAnalysis",
+    "Case",
+    "CaseSummary",
+    "CaseReview",
+    "AlertOutbox",
+    "DeletionRequest",
+    "AuditEvent",
+]

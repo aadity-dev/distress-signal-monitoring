@@ -1,0 +1,194 @@
+{
+  "experiment": "E1",
+  "model": "m2",
+  "test_samples_count": 75,
+  "macro_f1": 1.0,
+  "macro_f1_95ci": [
+    1.0,
+    1.0
+  ],
+  "weighted_f1": 1.0,
+  "accuracy": 1.0,
+  "latency_p50_ms": 0.71,
+  "latency_p95_ms": 0.97,
+  "classification_report": {
+    "Anxious": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "Depressed": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "Frustrated": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "Others": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "Suicidal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    }
+  },
+  "confusion_matrix_classes": [
+    "Anxious",
+    "Depressed",
+    "Frustrated",
+    "Others",
+    "Suicidal"
+  ],
+  "confusion_matrix_counts": [
+    [
+      15,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      15,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      15,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      15,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      15
+    ]
+  ],
+  "confusion_matrix_row_normalized": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "false_negatives": {
+    "Anxious": {
+      "false_negatives_count": 0,
+      "total_actual": 15,
+      "fn_rate": 0.0,
+      "note": "Benchmark annotation miss count; not missed real people."
+    },
+    "Depressed": {
+      "false_negatives_count": 0,
+      "total_actual": 15,
+      "fn_rate": 0.0,
+      "note": "Benchmark annotation miss count; not missed real people."
+    },
+    "Frustrated": {
+      "false_negatives_count": 0,
+      "total_actual": 15,
+      "fn_rate": 0.0,
+      "note": "Benchmark annotation miss count; not missed real people."
+    },
+    "Others": {
+      "false_negatives_count": 0,
+      "total_actual": 15,
+      "fn_rate": 0.0,
+      "note": "Benchmark annotation miss count; not missed real people."
+    },
+    "Suicidal": {
+      "false_negatives_count": 0,
+      "total_actual": 15,
+      "fn_rate": 0.0,
+      "note": "Benchmark annotation miss count; not missed real people."
+    }
+  },
+  "per_class_recall_95ci": {
+    "Anxious": [
+      1.0,
+      1.0
+    ],
+    "Depressed": [
+      1.0,
+      1.0
+    ],
+    "Frustrated": [
+      1.0,
+      1.0
+    ],
+    "Others": [
+      1.0,
+      1.0
+    ],
+    "Suicidal": [
+      1.0,
+      1.0
+    ]
+  }
+}

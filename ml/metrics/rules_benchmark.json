@@ -1,0 +1,49 @@
+{
+  "rule_set_version": "rules-0.1.0",
+  "total_test_samples": 75,
+  "rule_firing_by_dataset_label": {
+    "Anxious": {
+      "total_samples": 15,
+      "fired_count": 5,
+      "fired_rate": 0.3333,
+      "categories": {
+        "NO_RULE_FIRED": 10,
+        "POSSIBLE_DISTRESS_LANGUAGE": 5
+      }
+    },
+    "Depressed": {
+      "total_samples": 15,
+      "fired_count": 0,
+      "fired_rate": 0.0,
+      "categories": {
+        "NO_RULE_FIRED": 15
+      }
+    },
+    "Frustrated": {
+      "total_samples": 15,
+      "fired_count": 0,
+      "fired_rate": 0.0,
+      "categories": {
+        "NO_RULE_FIRED": 15
+      }
+    },
+    "Others": {
+      "total_samples": 15,
+      "fired_count": 0,
+      "fired_rate": 0.0,
+      "categories": {
+        "NO_RULE_FIRED": 15
+      }
+    },
+    "Suicidal": {
+      "total_samples": 15,
+      "fired_count": 3,
+      "fired_rate": 0.2,
+      "categories": {
+        "NO_RULE_FIRED": 12,
+        "EXPLICIT_URGENT_LANGUAGE": 3
+      }
+    }
+  },
+  "notes": "Benchmark characterization of deterministic safety rules on external text. Dataset labels are external annotation categories, not ground-truth for need of human review. Rules are designed for transparency and review triggers, not dataset label replication."
+}
