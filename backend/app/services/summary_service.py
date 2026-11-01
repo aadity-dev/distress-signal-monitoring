@@ -65,6 +65,8 @@ class SummaryService:
                     themes.add("Stress & Overwhelm")
                 if any(w in lower_s for w in ["alone", "isolate", "nobody"]):
                     themes.add("Isolation")
+                if any(w in lower_s for w in ["medication", "dose", "pill", "prescri", "doctor", "drug"]):
+                    themes.add("Medication / Treatment Inquiry")
 
                 timeline.append({
                     "timestamp": timestamp_str or now_iso,
