@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../api/client';
 import { CaseDetail, CaseAuditEntry } from '../../types';
+import { formatLocalDate } from '../../utils/date';
 
 interface CaseDetailViewProps {
   caseId: string;
@@ -243,7 +244,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }
                 <div key={m.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
                     <span>Message ID: {m.id.slice(0, 8)}...</span>
-                    <span>{new Date(m.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+                    <span>{formatLocalDate(m.created_at)}</span>
                   </div>
                   <div className="text-sm font-medium text-slate-800 leading-relaxed bg-white p-2.5 rounded border border-slate-100">
                     "{m.text}"
@@ -263,7 +264,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseId, onBack }
                 {caseData.checkins.map((chk) => (
                   <div key={chk.id} className="flex items-center justify-between text-xs p-2 rounded bg-slate-50 border border-slate-100">
                     <span className="text-slate-600 font-mono text-[11px]">
-                      {new Date(chk.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                      {formatLocalDate(chk.created_at)}
                     </span>
                     <span className="font-bold">
                       {chk.skipped || chk.value === null ? (

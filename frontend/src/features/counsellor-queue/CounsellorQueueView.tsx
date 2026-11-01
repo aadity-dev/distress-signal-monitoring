@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ClipboardList, Eye, AlertCircle, RefreshCw } from 'lucide-react';
 import { api } from '../../api/client';
 import { CaseListItem } from '../../types';
+import { formatLocalDate } from '../../utils/date';
 
 interface CounsellorQueueViewProps {
   isLoggedIn: boolean;
@@ -219,7 +220,7 @@ export const CounsellorQueueView: React.FC<CounsellorQueueViewProps> = ({
                       {c.trigger_message_count} source {c.trigger_message_count === 1 ? 'message' : 'messages'}
                     </td>
                     <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                      {new Date(c.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                      {formatLocalDate(c.created_at)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button

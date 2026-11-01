@@ -1,4 +1,5 @@
 import json
+from datetime import timezone
 from typing import Optional, List
 from fastapi import APIRouter, Depends, Response, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -151,6 +152,10 @@ async def list_cases(
             continue
 
         trigger_ids = json.loads(c.trigger_message_ids)
+        c_time = c.created_at
+        if c_time and c_time.tzinfo is None:
+            c_time = c_time.replace(tzinfo=timezone.utc)
+
         items.append(
             CaseListItem(
                 id=c.id,
@@ -159,7 +164,7 @@ async def list_cases(
                 delivery_status=del_status,
                 category=c.category,
                 trigger_message_count=len(trigger_ids),
-                created_at=c.created_at,
+                created_at=c_time,
             )
         )
 
@@ -272,27 +277,40 @@ async def get_case_detail(
             "created_at": sum_entry.created_at.isoformat(),
         }
 
+    case_created = case.created_at
+    if case_created and case_created.tzinfo is None:
+        case_created = case_created.replace(tzinfo=timezone.utc)
+    case_updated = case.updated_at
+    if case_updated and case_updated.tzinfo is None:
+        case_updated = case_updated.replace(tzinfo=timezone.utc)
+
+    checkin_items = []
+    for c in checkins:
+        chk_time = c.created_at
+        if chk_time and chk_time.tzinfo is None:
+            chk_time = chk_time.replace(tzinfo=timezone.utc)
+        checkin_items.append(
+            CheckinResponse(
+                id=c.id,
+                value=c.value,
+                skipped=c.skipped,
+                scale_version=c.scale_version,
+                created_at=chk_time,
+            )
+        )
+
     return CaseDetailResponse(
         id=case.id,
         participant_id=case.participant_id,
         case_status=case.case_status,
         delivery_status=del_status,
         category=case.category,
-        created_at=case.created_at,
-        updated_at=case.updated_at,
+        created_at=case_created,
+        updated_at=case_updated,
         rule_signals=rule_signals,
         rule_set_version=rule_version,
         trigger_messages=trigger_msg_items,
-        checkins=[
-            CheckinResponse(
-                id=c.id,
-                value=c.value,
-                skipped=c.skipped,
-                scale_version=c.scale_version,
-                created_at=c.created_at,
-            )
-            for c in checkins
-        ],
+        checkins=checkin_items,
         summary=summary_dict,
         canonical_case_id=case.canonical_case_id,
     )

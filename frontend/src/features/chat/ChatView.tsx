@@ -3,6 +3,7 @@ import { Send, User, Bot, ShieldAlert, Trash2, Power, HelpCircle } from 'lucide-
 import { api } from '../../api/client';
 import { MessageItem } from '../../types';
 import { CheckinView } from '../checkins/CheckinView';
+import { formatLocalTime } from '../../utils/date';
 
 interface ChatViewProps {
   onSessionEnded: () => void;
@@ -204,7 +205,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <div
                       className={`text-[9px] mt-1 ${isUser ? 'text-emerald-200 text-right' : 'text-slate-400'}`}
                     >
-                      {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatLocalTime(m.created_at)}
                     </div>
                   </div>
 
