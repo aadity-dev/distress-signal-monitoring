@@ -19,8 +19,8 @@ class SafetyRuleEngine:
     ]
 
     QUOTE_PATTERNS = [
-        r"['\"]([^'\"]+)['\"]",
-        r"\b(?:he|she|they|friend|someone|brother|sister|mother|father)\s+(?:said|told\s+me|screamed|wrote|texted)\s*[:,\s]+['\"]?([^'\"\n]+)['\"]?",
+        r"\b(?:he|she|they|friend|someone|brother|sister|mother|father|partner)\s+(?:said|told\s+me|screamed|wrote|texted)\s*[:,\s]+['\"]?([^'\"\n]+)['\"]?",
+        r"\b(?:quote|quoting|in\s+the\s+words\s+of|lyrics|song)\b.*?['\"]([^'\"\n]+)['\"]",
     ]
 
     THIRD_PARTY_PATTERNS = [
@@ -62,6 +62,11 @@ class SafetyRuleEngine:
         signals: List[Dict[str, Any]] = []
 
         trimmed = text.strip()
+        # Handle messages pasted with enclosing outer quotation marks
+        if (trimmed.startswith('"') and trimmed.endswith('"')) or (
+            trimmed.startswith("'") and trimmed.endswith("'")
+        ):
+            trimmed = trimmed[1:-1].strip()
 
         # Check for non-ASCII / non-English characters (EC-01, EC-02)
         # If substantial non-ascii or devanagari/other scripts present:
