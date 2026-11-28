@@ -22,10 +22,14 @@ wheels/
 .venv/
 venv/
 ENV/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 
 # Environments and Secrets
 .env
-.env.local
+.env.*
+!.env.example
 *.pem
 *.key
 
@@ -33,7 +37,12 @@ ENV/
 node_modules/
 frontend/dist/
 frontend/dist-ssr/
+.vite/
 *.local
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
 # Datasets and raw data (strictly gitignored per Section 8 & 16)
 ml/data/raw/
@@ -47,16 +56,28 @@ ml/data/processed/
 *.bin
 *.onnx
 *.safetensors
+*.joblib
+*.pkl
+*.pickle
+*.h5
 ml/models/
 
 # Databases
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 
 # Testing and coverage
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 test-results/
 playwright-report/
@@ -66,3 +87,6 @@ playwright-report/
 Thumbs.db
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
